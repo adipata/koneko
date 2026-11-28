@@ -40,6 +40,11 @@ struct ReadingEntryContent: View {
                     SelectableText(text: explanation.translation, textStyle: .body)
                 }
             }
+            if !explanation.about.isEmpty {
+                section("About the words", systemImage: "text.book.closed") {
+                    SelectableText(text: explanation.about, textStyle: .body, onLookUp: onLookUp)
+                }
+            }
             if !explanation.explanation.isEmpty {
                 section("How it works", systemImage: "lightbulb") {
                     SelectableText(text: explanation.explanation, textStyle: .body, onLookUp: onLookUp)
