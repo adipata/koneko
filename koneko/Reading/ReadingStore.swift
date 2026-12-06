@@ -29,6 +29,17 @@ nonisolated enum ReadingSource: String, Codable, Sendable {
     case text
     /// A cropped part of the photo (the picture is sent).
     case picture
+    /// Text she typed or pasted.
+    case typed
+
+    /// The icon in the history.
+    var systemImage: String {
+        switch self {
+        case .text: "text.viewfinder"
+        case .picture: "crop"
+        case .typed: "keyboard"
+        }
+    }
 }
 
 /// The AI's explanation of one part, saved for review. It is never sent back to the AI.
@@ -53,12 +64,39 @@ nonisolated struct ReadingExplanation: Codable, Hashable, Sendable {
     var kana: String
     /// How the text is built: word order, particles, verb forms, other meanings.
     var explanation: String
+    /// Background on the words: real meaning, cultural or historical context, where they're
+    /// used. Empty for parts saved before it existed, or with nothing notable.
+    var about: String
     var words: [Word]
     var kanji: [Kanji]
 
+    init(translation: String, kana: String, explanation: String, about: String = "", words: [Word], kanji: [Kanji]) {
+        self.translation = translation
+        self.kana = kana
+        self.explanation = explanation
+        self.about = about
+        self.words = words
+        self.kanji = kanji
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case translation, kana, explanation, about, words, kanji
+    }
+
+    /// Parts saved before `about` existed have no such key.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        translation = try container.decode(String.self, forKey: .translation)
+        kana = try container.decode(String.self, forKey: .kana)
+        explanation = try container.decode(String.self, forKey: .explanation)
+        about = try container.decodeIfPresent(String.self, forKey: .about) ?? ""
+        words = try container.decode([Word].self, forKey: .words)
+        kanji = try container.decode([Kanji].self, forKey: .kanji)
+    }
+
     /// Nothing to show (the AI's answer came back empty).
     var isEmpty: Bool {
-        translation.isEmpty && kana.isEmpty && explanation.isEmpty && words.isEmpty && kanji.isEmpty
+        translation.isEmpty && kana.isEmpty && explanation.isEmpty && about.isEmpty && words.isEmpty && kanji.isEmpty
     }
 }
 

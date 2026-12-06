@@ -69,17 +69,25 @@ Her main device is an iPad with an Apple Pencil.
     `ReadingScanView`, with a segmented switch: ✂️ Crop the picture (`PhotoCropView`, the crop
     is sent as JPEG, default for manga) or 🔤 Select the text (`LiveTextImage`, only the
     selected text is sent, default for books).
+  - ⌨️ Type (`ReadingTextView`): she types or pastes Japanese (a word, a name, a few sentences;
+    up to 400 characters) and it is explained the same way (`ReadingExplainer.Input.typed`,
+    saved with `ReadingSource.typed`, keyboard icon in the history). Typed text is kept as is.
   - `ReadingExplainer` sends the part plus the last 15 entries' text (and their hidden `scene`)
     as context, and gets back `text`, `scene` (manga crops only: one or two sentences about the
     panel; stored, never shown), `translation`, `kana`, `explanation` (one paragraph on how it's
-    built), `words` and `kanji`. The explanation is stored in the entry for review, and is
+    built; for a single word, how the word is built), `about` (shown as "About the words":
+    real meaning, cultural or historical background and where it's used, always for a single
+    word, name or short phrase, otherwise only for notable words; empty in parts saved before it
+    existed, decoded with `decodeIfPresent`), `words` and `kanji` (one row per different kanji). The explanation is stored in the entry for review, and is
     **never** sent back as context.
   - Selected text comes from Live Text, which misreads similar kanji; the prompt lets the AI
     correct obvious misreadings in `text` (what is saved) and name each change at the start of
     the explanation.
   - Answers are decoded tolerantly and repaired (`Answer.repaired()`: leaked JSON inside a text
-    field, like `KanjiExplanation.repaired()`). An answer with text but no explanation is asked
-    once more, then fails with `.badResponse`; it is never saved empty. A saved part has
+    field, like `KanjiExplanation.repaired()`). An answer with text but no explanation or
+    translation, or with kanji of the text missing from `kanji`, is asked once more (naming the
+    missing kanji); the better answer is kept. Without an explanation it fails with
+    `.badResponse`; it is never saved empty. A saved part has
     "Explain again" (toolbar; a prominent box when the explanation is missing), which re-asks
     with its text, its scene and the parts before it.
   - `ReadingEntryContent` shows it; the texts use `SelectableText` (a non-editable
@@ -175,7 +183,7 @@ koneko/                 app target
                         SettingsView, AboutView, WatchSyncController
   Reading/              ReadingStore (models + readings.json), ReadingExplainer (prompt,
                         context), ReadingsView (directory, ReadingRoute, NewReadingSheet,
-                        ReadingDetailView), ReadingScanView, ReadingEntryView
+                        ReadingDetailView), ReadingScanView, ReadingTextView, ReadingEntryView
                         (+ ReadingEntryContent), SelectableText; UI is iOS only
   Photo/                PhotoTextButton (📷 menu, camera/library), CameraPicker,
                         PhotoTextView (Printed via LiveTextImage / Handwriting via
@@ -330,7 +338,7 @@ Credit any new data in `CreditsView`.
   rather than showing a raw `localizedDescription`.
 - Only the looked-up words, and the cropped part of a photo for reading or checking handwriting, are sent. The
   privacy text in `AboutView` says so; keep it true. Printed text in photos never leaves the device, except
-  in Reading, where the text she selects (and the earlier texts of that reading) is sent.
+  in Reading, where the text she selects or types (and the earlier texts of that reading) is sent.
 - `requestJSON(maxTokens:)` raises the answer length for long answers (Reading uses 5000; OpenRouter's
   default is 2000, Claude's 16000).
 

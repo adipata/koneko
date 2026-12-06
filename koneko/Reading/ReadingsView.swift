@@ -24,7 +24,7 @@ struct ReadingsView: View {
                     ContentUnavailableView {
                         Label("No readings yet", systemImage: "book.pages")
                     } description: {
-                        Text("Start a reading for each book or manga. Take a photo of a page, or paste a screenshot, and Koneko explains the Japanese, remembering what you read before.")
+                        Text("Start a reading for each book or manga. Take a photo of a page, paste a screenshot or type some text, and Koneko explains the Japanese, remembering what you read before.")
                     } actions: {
                         Button("New reading", systemImage: "plus") { showsNewReading = true }
                             .buttonStyle(.borderedProminent)
@@ -189,6 +189,7 @@ struct ReadingDetailView: View {
     @State private var libraryItem: PhotosPickerItem?
     @State private var takenPhoto: UIImage?
     @State private var photo: ScanPhoto?
+    @State private var showsTyping = false
     @State private var confirmsDelete = false
     @State private var renaming = false
     @State private var newTitle = ""
@@ -215,7 +216,7 @@ struct ReadingDetailView: View {
 
             Section(reading.entries.isEmpty ? "" : "History") {
                 if reading.entries.isEmpty {
-                    Text("The parts you scan will be listed here, so you can read their explanation again.")
+                    Text("The parts you scan or type will be listed here, so you can read their explanation again.")
                         .foregroundStyle(.secondary)
                 }
                 // Newest first.
@@ -227,7 +228,7 @@ struct ReadingDetailView: View {
                                 .lineLimit(3)
                             Label(
                                 entry.date.formatted(date: .abbreviated, time: .shortened),
-                                systemImage: entry.source == .picture ? "crop" : "text.viewfinder"
+                                systemImage: entry.source.systemImage
                             )
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -282,6 +283,16 @@ struct ReadingDetailView: View {
                 onLookUp: lookUp
             )
         }
+        .sheet(isPresented: $showsTyping) {
+            ReadingTextView(
+                readingID: readingID,
+                store: store,
+                history: model.history,
+                model: model.settings.imageModel,
+                openSettings: { model.section = .settings },
+                onLookUp: lookUp
+            )
+        }
         .alert("Rename reading", isPresented: $renaming) {
             TextField("Title", text: $newTitle)
             Button("Cancel", role: .cancel) {}
@@ -313,6 +324,9 @@ struct ReadingDetailView: View {
                 PasteImageControl { paste($0) }
                     .frame(width: Self.scanButtonSize, height: Self.scanButtonSize)
                     .accessibilityLabel("Paste a picture")
+            }
+            scanTile("Type") {
+                roundButton("Type or paste text", systemImage: "keyboard") { showsTyping = true }
             }
         }
         .frame(maxWidth: .infinity)

@@ -34,9 +34,10 @@ each character being written stroke by stroke.
 - **Reading (iPhone/iPad):** a directory of readings (one per book or manga; create, rename,
   delete). In a reading she takes a photo, chooses one (e.g. a screenshot) or pastes a picture,
   then either 🔤 selects the text (Live Text, only the text is sent) or ✂️ crops a part (e.g.
-  one manga panel; the picture is sent). The AI returns the text (selectable, to copy parts of
-  it) and an explanation: English meaning, the text in kana, how the sentence is built, the
-  words and the kanji. Each part is kept in the reading's history; the earlier texts (and, for
+  one manga panel; the picture is sent). She can also ⌨️ type or paste Japanese text. The AI returns the text (selectable, to copy parts of
+  it) and an explanation: English meaning, the text in kana, "About the words" (background,
+  cultural or historical context and where it's used, always for a single word or name), how the
+  sentence is built, the words and every kanji. Each part is kept in the reading's history; the earlier texts (and, for
   manga panels, a hidden one-line scene description) are sent as context, the explanations are
   not. Selected words can be looked up in Write from the text's edit menu, and each word or
   kanji of the explanation can be saved to My words (⊕).
